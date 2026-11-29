@@ -1,0 +1,1 @@
+'<span class="cloze-mask" onclick="this.classList.toggle(\'revealed\')">$1</span>');
