@@ -1,0 +1,28 @@
+name: Daily Critical Care MCQ Drop
+on:
+  schedule:
+    - cron: '30 0 * * *' # Runs daily at 06:00 AM IST
+  workflow_dispatch:       # Also lets you trigger manually anytime
+
+permissions:
+  contents: write
+
+jobs:
+  generate-mcqs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Generate Daily Critical Care MCQs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate_daily_mcqs.mjs
+      - name: Commit updated daily_bank.json
+        run: |
+          git config user.name "CCM Prep Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add daily_bank.json
+          git commit -m "chore: daily MCQ drop $(date -u +%Y-%m-%d)" || exit 0
+          git push
