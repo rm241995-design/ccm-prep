@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CCM PREP APP — INI-SS & NEET-SS Command Center</title>
+  <link rel="manifest" id="pwa-manifest-link" />
+  <style>
+    :root {
+      --bg-primary: #050814;
+      --bg-secondary: #0b1124;
+      --bg-card: #0f172a;
+      --bg-elevated: #162038;
+      --border: #1e293b;
+      --border-soft: rgba(30, 41, 59, 0.72);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-purple: #8b5cf6;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+
+    /* Streamlined Sticky Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(5, 8, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .topbar-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, #1d4ed8, #06b6d4);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13.5px; color: #fff;
+    }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: 0.3px; }
+    .brand-sub {
+      font-size: 11px; color: var(--accent-cyan); font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .cloud-dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; display: inline-block; }
+    .cloud-dot.online { background: #10b981; }
+    .cloud-dot.syncing { background: #f59e0b; }
+
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--bg-elevated); color: var(--text-main);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+      min-height: 36px; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent-blue); background: #1c2844; }
+    .btn-primary { background: #1d4ed8; border-color: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-cyan { background: rgba(6, 182, 212, 0.14); border-color: rgba(6, 182, 212, 0.42); color: #22d3ee; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.38); color: #34d399; }
+    .btn-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; }
+    .btn-rose { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.4); color: #fb7185; }
+    .btn-purple { background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.42); color: #c4b5fd; }
+    .btn.active-toggle { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 14px 16px 96px; }
+
+    /* Workspace Switcher Bar */
+    .workspace-nav {
+      display: flex; gap: 6px; overflow-x: auto; padding: 4px;
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 14px;
+    }
+    .ws-tab {
+      background: transparent; border: 1px solid transparent;
+      color: var(--text-muted); border-radius: 9px; padding: 8px 14px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .ws-tab:hover { color: var(--text-main); }
+    .ws-tab.active {
+      background: var(--bg-card); color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    /* Quick Resume Strip */
+    .resume-strip {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 14px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .resume-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-cyan); font-weight: 700; }
+    .resume-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .metric-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); font-weight: 700; }
+    .metric-val { font-size: 21px; font-weight: 800; margin: 3px 0; color: #fff; font-variant-numeric: tabular-nums; }
+    .metric-sub { font-size: 11.5px; color: var(--text-dim); }
+
+    .updates-section {
+      background: var(--bg-card); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .updates-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .updates-title { font-size: 15px; font-weight: 800; color: #34d399; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .new-pill {
+      background: #059669; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 7px; border-radius: 99px; letter-spacing: 0.5px;
+    }
+    .updates-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+    }
+    .update-card {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 13px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .update-card-tag { font-size: 10.5px; font-weight: 700; color: #34d399; }
+    .update-card-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; }
+    .update-card-pearl { font-size: 12.2px; color: #cbd5e1; line-height: 1.48; }
+
+    .qbank-section {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .qbank-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .qbank-title { font-size: 15px; font-weight: 800; color: #38bdf8; margin: 0; }
+    .qbank-sub { font-size: 11.5px; color: var(--text-muted); }
+    .subject-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 9px; margin-bottom: 12px;
+    }
+    .subject-tile {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease; text-align: left;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .subject-tile:hover, .subject-tile.active-subj {
+      border-color: var(--accent-cyan); background: #13203c;
+    }
+    .subj-name { font-size: 13px; font-weight: 700; color: #f8fafc; }
+    .subj-meta { font-size: 11px; color: var(--accent-cyan); font-weight: 600; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+    .topic-chip-wrap {
+      display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .topic-q-chip {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: #e2e8f0; border-radius: 8px; padding: 6px 10px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .topic-q-chip:hover { border-color: var(--accent-cyan); color: #38bdf8; }
+    .topic-q-badge {
+      background: rgba(6, 182, 212, 0.18); color: #22d3ee;
+      padding: 1px 6px; border-radius: 99px; font-size: 10.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drip-banner {
+      background: rgba(29, 78, 216, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px;
+    }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .search-input {
+      flex: 1; min-width: 210px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 9px; padding: 8px 12px;
+      font-size: 13px; outline: none; min-height: 36px;
+    }
+    .search-input:focus { border-color: var(--accent-cyan); }
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .pill {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 99px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+
+    .cards-grid { display: flex; flex-direction: column; gap: 14px; }
+    .topic-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .topic-card.due-card { border-left: 4px solid var(--accent-amber); }
+    .topic-card.overdue-card { border-left: 4px solid var(--accent-rose); }
+    .topic-card.mastered-card { border-left: 4px solid var(--accent-emerald); }
+    .topic-card.update-highlight { border-left: 4px solid #10b981; }
+    .topic-card.visual-highlight { border-left: 4px solid #8b5cf6; }
+
+    .card-header {
+      padding: 14px 16px;
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .card-title-block { flex: 1; min-width: 250px; }
+    .card-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.3px; }
+    .badge-system { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+    .badge-tag { background: rgba(139,92,246,0.16); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+    .badge-update { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.45); }
+    .badge-due { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge-overdue { background: rgba(244,63,94,0.2); color: #fda4af; }
+    .badge-ok { background: rgba(16,185,129,0.16); color: #34d399; }
+    .badge-new { background: rgba(6,182,212,0.16); color: #22d3ee; }
+
+    .card-title-row { display: flex; align-items: center; gap: 8px; }
+    .star-btn {
+      background: transparent; border: none; font-size: 20px; cursor: pointer;
+      color: var(--text-dim); padding: 0 2px; line-height: 1;
+    }
+    .star-btn.starred { color: #fbbf24; }
+    .card-title { font-size: 16px; font-weight: 700; color: #f8fafc; margin: 0; }
+    .card-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .card-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .pyq-box {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 8px; padding: 3px 8px; font-size: 11.5px; color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .pyq-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-main);
+      border-radius: 5px; padding: 2px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    .study-tabs {
+      display: flex; overflow-x: auto; background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border); padding: 0 12px; gap: 4px;
+    }
+    .study-tab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--text-muted); padding: 10px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .study-tab.active { color: var(--accent-cyan); border-bottom-color: var(--accent-cyan); }
+
+    .tab-panel { padding: 14px 16px; display: none; font-size: 13.5px; }
+    .tab-panel.active { display: block; }
+
+    .pearl-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+    .pearl-list li { color: #e2e8f0; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+    table.hy-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.hy-table th {
+      background: #131c31; color: #38bdf8; text-align: left;
+      padding: 9px 11px; border-bottom: 1px solid var(--border); font-weight: 700;
+    }
+    table.hy-table td { padding: 8px 11px; border-bottom: 1px solid rgba(30,41,59,0.6); color: #e2e8f0; }
+    .flow-steps { display: flex; flex-direction: column; gap: 8px; }
+    .flow-step {
+      background: var(--bg-secondary); border-left: 3px solid var(--accent-cyan);
+      padding: 9px 12px; border-radius: 0 8px 8px 0; font-size: 13px;
+    }
+    .concept-box {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 9px; padding: 12px; color: #cbd5e1;
+    }
+
+    body.cloze-active .cloze-mask {
+      background: #1e293b; color: transparent !important;
+      border-radius: 4px; padding: 0 4px; cursor: pointer;
+      user-select: none; border-bottom: 1px dashed #38bdf8;
+    }
+    body.cloze-active .cloze-mask:hover,
+    body.cloze-active .cloze-mask.revealed {
+      background: rgba(6, 182, 212, 0.2); color: #38bdf8 !important;
+    }
+
+    .visual-box {
+      background: #030712; border: 1px solid #1e3a8a; border-radius: 10px;
+      padding: 10px; margin-bottom: 12px; text-align: center;
+    }
+    .visual-caption { font-size: 11px; color: #38bdf8; font-weight: 700; margin-top: 6px; letter-spacing: 0.3px; }
+
+    .mcq-item {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 11px; padding: 14px; margin-bottom: 12px;
+    }
+    .mcq-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px; font-size: 11.5px; color: var(--text-muted);
+    }
+    .mcq-stem { font-size: 14px; font-weight: 600; color: #f8fafc; margin-bottom: 12px; line-height: 1.55; }
+    .mcq-opts { display: flex; flex-direction: column; gap: 8px; }
+    .mcq-opt {
+      text-align: left; background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 9px; padding: 11px 13px;
+      font-size: 13px; cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: flex-start; gap: 9px;
+      width: 100%; position: relative; z-index: 2; pointer-events: auto;
+      touch-action: manipulation;
+    }
+    .mcq-opt * { pointer-events: none; }
+    .mcq-opt:hover:not(:disabled) { border-color: var(--accent-blue); background: #162038; }
+    .mcq-opt.correct { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #ecfdf5; }
+    .mcq-opt.wrong { background: rgba(244, 63, 94, 0.18); border-color: #f43f5e; color: #fff1f2; }
+    .opt-letter { font-weight: 800; color: var(--accent-cyan); min-width: 20px; }
+    .mcq-exp {
+      margin-top: 12px; background: #070d1d; border: 1px solid #1e3a8a;
+      border-radius: 9px; padding: 12px; font-size: 12.8px;
+    }
+    .exp-pearl {
+      background: rgba(6, 182, 212, 0.12); border-left: 3px solid var(--accent-cyan);
+      padding: 8px 10px; border-radius: 4px; margin-bottom: 10px; color: #cffafe; font-weight: 600;
+    }
+    .wrong-breakdown { margin-top: 8px; padding-left: 16px; color: #cbd5e1; }
+    .wrong-breakdown li { margin-bottom: 4px; }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px); z-index: 60; display: none;
+    }
+    .drawer-backdrop.open { display: flex; justify-content: flex-end; }
+    .drawer-panel {
+      width: 100%; max-width: 680px; height: 100%;
+      background: var(--bg-primary); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .drawer-head {
+      padding: 14px 16px; background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .drawer-body { padding: 16px; overflow-y: auto; flex: 1; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      z-index: 70; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px;
+    }
+
+    .hm-row { margin-bottom: 8px; }
+    .hm-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+    .hm-track { background: #1e293b; height: 8px; border-radius: 99px; overflow: hidden; }
+    .hm-fill { height: 100%; border-radius: 99px; }
+
+    .flashcard-box {
+      background: var(--bg-secondary); border: 1px solid #334155;
+      border-radius: 14px; padding: 22px; min-height: 240px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(11, 17, 36, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      justify-content: space-around;
+    }
+    .m-nav-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10.5px; font-weight: 600; padding: 4px 8px; cursor: pointer;
+    }
+    .m-nav-btn.active { color: var(--accent-cyan); }
+    .m-nav-icon { font-size: 17px; }
+
+    @media (max-width: 768px) {
+      .desktop-only { display: none !important; }
+      .mobile-nav { display: flex; }
+      .drawer-panel { max-width: 100%; }
+    }
+
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .calc-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .calc-card h4 { margin: 0 0 8px; color: var(--accent-cyan); font-size: 13.5px; }
+    .calc-row { display: flex; gap: 6px; margin-bottom: 7px; }
+    .calc-input {
+      width: 100%; background: var(--bg-card); border: 1px solid var(--border);
+      color: #fff; border-radius: 6px; padding: 6px 8px; font-size: 12.5px;
+    }
+    .calc-res {
+      background: rgba(6,182,212,0.12); border-radius: 6px; padding: 7px 9px;
+      font-size: 12.5px; font-weight: 700; color: #67e8f9; margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Streamlined Top Bar with Account Profile -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">CCM</div>
+        <div>
+          <div class="brand-title">CCM PREP APP</div>
+          <div class="brand-sub">
+            <span>INI-SS & NEET-SS</span>
+            <span class="cloud-dot" id="cloud-status-dot" title="Cloud Sync Status"></span>
+            <span id="cloud-status-text" style="color:#94a3b8; font-size:10.5px;">Local Mode</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions desktop-only">
+        <button class="btn btn-cyan" onclick="openMcqDrawer('ALL')">Q-Bank (<span id="top-mcq-count" class="tabular-nums">0</span>)</button>
+        <button class="btn btn-emerald" onclick="openMcqDrawer('UPDATES')">2026 (<span id="top-upd-count" class="tabular-nums">0</span>)</button>
+        <button class="btn btn-primary" onclick="openCbtModal()">Tests & Builder</button>
+        <button class="btn btn-amber" onclick="openMcqDrawer('BOOKMARKED')">★ <span id="top-bm-q-count" class="tabular-nums">0</span></button>
+        <button class="btn btn-rose" onclick="openMcqDrawer('MISTAKES')">Mistakes (<span id="top-mistake-count" class="tabular-nums">0</span>)</button>
+        <button class="btn" id="account-header-btn" onclick="openAccountModal()">👤 Sign In</button>
+        <button class="btn" onclick="openSyncModal()">☁️ Sync</button>
+        <button class="btn" onclick="openToolsModal()">More ▾</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Clean Workspace Navigation Tabs Including Persistent Weakness Map -->
+    <nav class="workspace-nav" aria-label="Workspace Sections">
+      <button class="ws-tab active" data-ws="OVERVIEW" onclick="setWorkspace('OVERVIEW', this)">Command Overview</button>
+      <button class="ws-tab" data-ws="QBANK" onclick="setWorkspace('QBANK', this)">Subject & Topic Bank</button>
+      <button class="ws-tab" data-ws="WEAKNESS" onclick="setWorkspace('WEAKNESS', this)">Weakness Map</button>
+      <button class="ws-tab" data-ws="UPDATES" onclick="setWorkspace('UPDATES', this)">2026 Updates</button>
+      <button class="ws-tab" data-ws="MODULES" onclick="setWorkspace('MODULES', this)">All Modules</button>
+    </nav>
+
+    <!-- Quick Resume Strip -->
+    <section class="resume-strip" id="resume-strip">
+      <div>
+        <div class="resume-label">Quick Study Launcher</div>
+        <div class="resume-title" id="resume-summary-text">Ready for active recall • Practice unseen vignettes or clear due SM-2 topics</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-cyan" onclick="openMcqDrawer('FRESH')">✨ Fresh Eyes</button>
+        <button class="btn btn-purple" onclick="openMcqDrawer('VISUAL')">📈 Visual & POCUS (<span id="top-vis-count" class="tabular-nums">0</span>)</button>
+        <button class="btn btn-emerald" onclick="openRapidFire()">⚡ Rapid-Fire (R)</button>
+        <button class="btn" id="btn-cloze" onclick="toggleCloze()">Cloze (B)</button>
+      </div>
+    </section>
+
+    <!-- Metrics & Daily Drip -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">INI-SS Stage 1 Countdown</div>
+        <div class="metric-val" id="iniss-days">-- days</div>
+        <div class="metric-sub" id="iniss-pace">Set date for daily revision pace</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">NEET-SS Countdown</div>
+        <div class="metric-val" id="neetss-days">-- days</div>
+        <div class="metric-sub" id="neetss-pace">2x syllabus pass target</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Due Queue (SM-2)</div>
+        <div class="metric-val" id="due-count-val">0 due</div>
+        <div class="metric-sub" id="mastery-sub">0 / 0 topics active</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Automated Daily Drip</div>
+        <div style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+          <select id="drip-rate-select" class="calc-input" style="padding:4px 6px; font-size:12px;" onchange="changeDripRate(this.value)">
+            <option value="0">Drip: Off</option>
+            <option value="1">1 module / day</option>
+            <option value="2" selected>2 modules / day</option>
+            <option value="3">3 modules / day</option>
+            <option value="5">5 modules / day</option>
+          </select>
+          <button class="btn btn-cyan" style="padding:4px 8px; min-height:28px;" onclick="unlockNextDrip(1)">+1 Now</button>
+          <button class="btn" style="padding:4px 8px; min-height:28px;" onclick="unlockAllDrip()" title="Unlock all queued modules">All</button>
+        </div>
+        <div class="metric-sub" id="drip-queue-sub">0 modules queued in drip</div>
+      </div>
+    </section>
+
+    <!-- Persistent Weakness Map Section -->
+    <section class="qbank-section" id="weakness-section" style="display:none;">
+      <div class="qbank-header">
+        <div>
+          <h3 class="qbank-title" style="color:#fb7185;">Persistent Weakness Map (Subject & Topic Accuracy)</h3>
+          <div class="qbank-sub" id="weakness-summary-sub">Ranked automatically from your answered MCQs, Mistake Book, and mock performance</div>
+        </div>
+        <button class="btn btn-rose" style="min-height:28px; padding:4px 10px;" onclick="openMcqDrawer('MISTAKES')">Open Mistake Book</button>
+      </div>
+      <div id="weakness-body"></div>
+    </section>
+
+    <div class="drip-banner" id="drip-banner" style="display:none;">
+      <div id="drip-banner-text"></div>
+      <button class="btn" style="padding:4px 9px; min-height:26px;" onclick="document.getElementById('drip-banner').style.display='none'">Dismiss</button>
+    </div>
+
+    <!-- 2026 New Updates Spotlight -->
+    <section class="updates-section" id="updates-spotlight">
+      <div class="updates-header">
+        <div>
+          <h3 class="updates-title"><span class="new-pill">2026 NEW UPDATES</span> Recent Guidelines & Landmark ICU Trials (Pearls + MCQs)</h3>
+          <div class="qbank-sub">Surviving Sepsis 2026, LOGICAL (NEJM 2026), BIHCA (JAMA 2026), DAPT-SHOCK-AMI & CAPE COD</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-emerald" style="min-height:28px; padding:4px 10px;" onclick="openMcqDrawer('UPDATES')">Practice All 2026 MCQs</button>
+          <button class="btn" style="min-height:28px; padding:4px 10px;" id="upd-toggle-btn" onclick="toggleUpdatesBody()">Hide</button>
+        </div>
+      </div>
+      <div class="updates-grid" id="updates-grid"></div>
+    </section>
+
+    <!-- Subject-Wise & Topic-Wise Question Bank Explorer -->
+    <section class="qbank-section" id="qbank-explorer">
+      <div class="qbank-header">
+        <div>
+          <h3 class="qbank-title">Subject-Wise & Topic-Wise Question Bank</h3>
+          <div class="qbank-sub" id="qbank-summary-sub">Select a clinical specialty to view topics or launch subject-wise MCQs</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-purple" style="min-height:28px; padding:4px 10px;" onclick="openMcqDrawer('VISUAL')">📈 Visual & POCUS</button>
+          <button class="btn btn-cyan" style="min-height:28px; padding:4px 10px;" onclick="openMcqDrawer('ALL')">Open All Active Qs</button>
+          <button class="btn" style="min-height:28px; padding:4px 10px;" id="qbank-toggle-btn" onclick="toggleQbankBody()">Hide</button>
+        </div>
+      </div>
+      <div id="qbank-body">
+        <div class="subject-grid" id="subject-grid"></div>
+        <div id="topic-drilldown-area"></div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="filter-bar">
+      <input type="text" id="search-input" class="search-input" placeholder="Search topics, 2026 updates, ventilator graphics, POCUS, pearls, or systems..." oninput="renderTopics()" />
+      <div class="pill-row" id="filter-pills">
+        <button class="pill active" data-filter="ALL" onclick="setFilter('ALL', this)">All Active</button>
+        <button class="pill" data-filter="2026 New Update" onclick="setFilter('2026 New Update', this)">2026 Updates</button>
+        <button class="pill" data-filter="Visual Image Quiz" onclick="setFilter('Visual Image Quiz', this)">Visual & POCUS</button>
+        <button class="pill" data-filter="DUE" onclick="setFilter('DUE', this)">Due Queue</button>
+        <button class="pill" data-filter="SAVED" onclick="setFilter('SAVED', this)">★ Saved Topics</button>
+        <button class="pill" data-filter="INI-SS High-Yield" onclick="setFilter('INI-SS High-Yield', this)">INI-SS</button>
+        <button class="pill" data-filter="NEET-SS Core" onclick="setFilter('NEET-SS Core', this)">NEET-SS</button>
+      </div>
+    </section>
+
+    <section class="cards-grid" id="cards-container"></section>
+  </main>
+
+  <!-- Mobile Bottom Thumb Bar -->
+  <nav class="mobile-nav">
+    <button class="m-nav-btn active" onclick="mobileTab('OVERVIEW', this)"><span class="m-nav-icon">🏠</span>Home</button>
+    <button class="m-nav-btn" onclick="openMcqDrawer('ALL')"><span class="m-nav-icon">📝</span>Q-Bank</button>
+    <button class="m-nav-btn" onclick="openMcqDrawer('FRESH')"><span class="m-nav-icon">✨</span>Fresh</button>
+    <button class="m-nav-btn" onclick="openCbtModal()"><span class="m-nav-icon">⏱️</span>Tests</button>
+    <button class="m-nav-btn" onclick="openToolsModal()"><span class="m-nav-icon">☰</span>Tools</button>
+  </nav>
+
+  <!-- Split-Screen MCQ Drawer with Fresh Eyes & Screener -->
+  <div class="drawer-backdrop" id="mcq-drawer" onclick="if(event.target===this) closeMcqDrawer()">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div style="font-weight:800; font-size:15px;" id="drawer-title">Clinical Vignette MCQs</div>
+          <div style="font-size:11px; color:var(--text-muted);" id="drawer-subtitle">Keys 1–4 / A–D select option • Fresh Eyes = Unseen • Screener = Top Q/topic</div>
+        </div>
+        <button class="btn" onclick="closeMcqDrawer()">✕ Close</button>
+      </div>
+      <div style="padding:10px 16px; background:#090f20; border-bottom:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <select id="drawer-subject-select" class="calc-input" style="font-size:12px;" onchange="onDrawerSubjectChange(this.value)">
+          <option value="ALL">All Subjects / Systems</option>
+        </select>
+        <select id="drawer-topic-select" class="calc-input" style="font-size:12px;" onchange="onDrawerTopicChange(this.value)">
+          <option value="ALL">All Topics in Subject</option>
+        </select>
+      </div>
+      <div style="padding:10px 16px; background:var(--bg-secondary); border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="pill active" id="dmode-builtin" onclick="switchDrawerMode('BUILTIN')">All Filtered</button>
+          <button class="pill" id="dmode-fresh" onclick="openMcqDrawer('FRESH')">✨ Fresh Eyes</button>
+          <button class="pill" id="dmode-screener" onclick="openMcqDrawer('SCREENER')">⚡ Screener</button>
+          <button class="pill" id="dmode-updates" onclick="openMcqDrawer('UPDATES')">2026</button>
+          <button class="pill" id="dmode-visual" onclick="openMcqDrawer('VISUAL')">Visual</button>
+          <button class="pill" id="dmode-bm" onclick="openMcqDrawer('BOOKMARKED')">★ Saved</button>
+          <button class="pill" id="dmode-mistakes" onclick="openMcqDrawer('MISTAKES')">Mistakes</button>
+          <button class="pill" id="dmode-external" onclick="switchDrawerMode('EXTERNAL')">External HTML</button>
+        </div>
+        <button class="btn btn-rose" style="padding:4px 8px; min-height:26px; font-size:11px;" id="clear-bm-btn" onclick="clearBookmarkedMcqs()">Clear Saved</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Account / Login Modal -->
+  <div class="modal-backdrop" id="account-modal" onclick="if(event.target===this) closeModal('account-modal')">
+    <div class="modal-box" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:16px;">👤 Learner Account & Cloud Profile</h3>
+        <button class="btn" onclick="closeModal('account-modal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
+        Sign in with your profile name/email to tag your cloud sync key across PC and phone, or continue offline in local-only mode.
+      </p>
+      <label style="font-size:12px; color:var(--text-muted);">Display Name or Email</label>
+      <input type="text" id="acc-name-input" class="calc-input" style="margin:4px 0 10px;" placeholder="e.g. Dr. Raj Mondal / raj@example.com" />
+      <label style="font-size:12px; color:var(--text-muted);">Sync Profile ID (Used for Cloud Sync)</label>
+      <input type="text" id="acc-id-input" class="calc-input" style="margin:4px 0 14px;" placeholder="e.g. dr_raj_ccm_2026" />
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
+        <button class="btn" onclick="continueOfflineGuest()">Continue Offline (Local)</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-rose" onclick="signOutProfile()">Sign Out</button>
+          <button class="btn btn-primary" onclick="saveAccountProfile()">Save & Sign In</button>
+        </div>
+      </div>
+      <div id="acc-status-msg" style="font-size:12px; color:#34d399; margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- CBT Exam Simulator & Custom Mock Builder Modal -->
+  <div class="modal-backdrop" id="cbt-modal" onclick="if(event.target===this) closeModal('cbt-modal')">
+    <div class="modal-box" style="max-width:800px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:17px;">INI-SS & NEET-SS Exam Simulator & Custom Mock Builder</h3>
+        <button class="btn" onclick="closeModal('cbt-modal')">✕</button>
+      </div>
+      <div id="cbt-content"></div>
+    </div>
+  </div>
+
+  <!-- Rapid-Fire Flashcard Modal -->
+  <div class="modal-backdrop" id="rapid-modal" onclick="if(event.target===this) closeModal('rapid-modal')">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0; font-size:16px;">5-Minute Rapid-Fire Active Recall</h3>
+          <div style="font-size:11px; color:var(--text-muted);">Space = Reveal | 1 = Hard | 2 = Good | 3 = Easy</div>
+        </div>
+        <button class="btn" onclick="closeModal('rapid-modal')">✕</button>
+      </div>
+      <div id="rapid-content"></div>
+    </div>
+  </div>
+
+  <!-- ICU Calculators Modal -->
+  <div class="modal-backdrop" id="calc-modal" onclick="if(event.target===this) closeModal('calc-modal')">
+    <div class="modal-box" style="max-width:820px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:16px;">Bedside ICU Physiology & Ventilator Calculators</h3>
+        <button class="btn" onclick="closeModal('calc-modal')">✕</button>
+      </div>
+      <div class="calc-grid">
+        <div class="calc-card">
+          <h4>1. ARDS IBW & Tidal Volume (4–8 mL/kg)</h4>
+          <div class="calc-row">
+            <select id="c-sex" class="calc-input" onchange="calcIbw()"><option value="M">Male</option><option value="F">Female</option></select>
+            <input type="number" id="c-ht" class="calc-input" placeholder="Height (cm)" value="170" oninput="calcIbw()" />
+          </div>
+          <div class="calc-res" id="res-ibw">IBW: 66.0 kg | Vt (6 mL/kg): 396 mL</div>
+        </div>
+        <div class="calc-card">
+          <h4>2. Driving Pressure (ΔP) & Static Compliance</h4>
+          <div class="calc-row">
+            <input type="number" id="c-pplat" class="calc-input" placeholder="Pplat" value="26" oninput="calcVent()" />
+            <input type="number" id="c-peep" class="calc-input" placeholder="PEEP" value="12" oninput="calcVent()" />
+            <input type="number" id="c-vt" class="calc-input" placeholder="Vt (mL)" value="400" oninput="calcVent()" />
+          </div>
+          <div class="calc-res" id="res-vent">ΔP: 14 cmH₂O | Cstat: 28.6 mL/cmH₂O</div>
+        </div>
+        <div class="calc-card">
+          <h4>3. Anion Gap, Delta-Delta & Winter's</h4>
+          <div class="calc-row">
+            <input type="number" id="c-na" class="calc-input" placeholder="Na" value="138" oninput="calcAbg()" />
+            <input type="number" id="c-cl" class="calc-input" placeholder="Cl" value="100" oninput="calcAbg()" />
+            <input type="number" id="c-hco3" class="calc-input" placeholder="HCO3" value="14" oninput="calcAbg()" />
+          </div>
+          <div class="calc-res" id="res-abg">AG: 24 | Δ/Δ: 1.2 | Expected PaCO₂: 29 ± 2</div>
+        </div>
+        <div class="calc-card">
+          <h4>4. Vasoactive-Inotropic Score (VIS)</h4>
+          <div class="calc-row">
+            <input type="number" id="c-ne" class="calc-input" placeholder="NE (mcg/kg/min)" value="0.2" step="0.05" oninput="calcVis()" />
+            <input type="number" id="c-vaso" class="calc-input" placeholder="Vaso (U/min)" value="0.03" step="0.01" oninput="calcVis()" />
+            <input type="number" id="c-dob" class="calc-input" placeholder="Dobu (mcg/kg/min)" value="5" oninput="calcVis()" />
+          </div>
+          <div class="calc-res" id="res-vis">VIS: 28.0 (High mortality risk if > 20–25)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Landmark ICU Trials Modal -->
+  <div class="modal-backdrop" id="trials-modal" onclick="if(event.target===this) closeModal('trials-modal')">
+    <div class="modal-box" style="max-width:860px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:16px;">Landmark Critical Care Trials Matrix (Including 2026 Trials)</h3>
+        <button class="btn" onclick="closeModal('trials-modal')">✕</button>
+      </div>
+      <div class="table-wrap">
+        <table class="hy-table">
+          <thead><tr><th>Trial</th><th>Population</th><th>Intervention vs Control</th><th>Primary Outcome & Takeaway</th></tr></thead>
+          <tbody id="trials-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Dates Modal -->
+  <div class="modal-backdrop" id="dates-modal" onclick="if(event.target===this) closeModal('dates-modal')">
+    <div class="modal-box" style="max-width:440px;">
+      <h3 style="margin:0 0 12px; font-size:16px;">Configure Exam Target Dates</h3>
+      <label style="font-size:12px; color:var(--text-muted);">INI-SS Stage 1 Target Date</label>
+      <input type="date" id="input-iniss-date" class="calc-input" style="margin:4px 0 12px;" />
+      <label style="font-size:12px; color:var(--text-muted);">NEET-SS Target Date</label>
+      <input type="date" id="input-neetss-date" class="calc-input" style="margin:4px 0 16px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="closeModal('dates-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveExamDates()">Save Dates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NotebookLM Importer Modal with Schema Validation -->
+  <div class="modal-backdrop" id="notebook-modal" onclick="if(event.target===this) closeModal('notebook-modal')">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px;">Import Topic & MCQs from NotebookLM JSON</h3>
+        <button class="btn" onclick="closeModal('notebook-modal')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:0;">Paste a JSON object or array matching the module schema (`title`, `system`, `pearls`, `mcqs`).</p>
+      <textarea id="notebook-json-input" class="calc-input" rows="8" oninput="validateNotebookPreview()" placeholder='{"title":"Custom Module","system":"Nephrology","tag":"INI-SS High-Yield","pearls":["Key pearl..."],"mcqs":[{"q":"Vignette...","opts":["A","B","C","D"],"ans":0,"exp":"Detailed rationale...","pearl":"Takeaway"}]}'></textarea>
+      <div id="notebook-validation-msg" style="font-size:11.5px; color:#94a3b8; margin-top:6px;">Paste JSON to validate schema before importing.</div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button class="btn" onclick="closeModal('notebook-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="importNotebookJson()">Import Module</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync & Alerts Modal -->
+  <div class="modal-backdrop" id="sync-modal" onclick="if(event.target===this) closeModal('sync-modal')">
+    <div class="modal-box" style="max-width:720px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:16px;">☁️ Automatic PC ↔ Mobile Cloud Sync & Morning Reminders</h3>
+        <button class="btn" onclick="closeModal('sync-modal')">✕</button>
+      </div>
+
+      <div class="calc-card" style="margin-bottom:14px; border-color:#1e3a8a;">
+        <h4>1. Automatic PC ↔ Mobile Cloud Mirroring (Firebase Realtime DB)</h4>
+        <p style="font-size:12px; color:var(--text-muted); margin:0 0 8px;">
+          Paste your Firebase Realtime Database URL and Sync Passcode (or sign in via 👤 Sign In) to mirror solved MCQs, bookmarks, and SM-2 intervals automatically.
+        </p>
+        <div class="calc-row">
+          <input type="text" id="fb-url-input" class="calc-input" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+          <input type="text" id="fb-key-input" class="calc-input" style="max-width:190px;" placeholder="Private Passcode (e.g. raj_ccm_2026)" />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+          <button class="btn btn-primary" onclick="saveFirebaseConfig()">Save & Auto-Sync Now</button>
+          <button class="btn btn-cyan" onclick="pullFromFirebase(true)">Pull Latest from Cloud</button>
+          <button class="btn btn-emerald" onclick="pushToFirebase(true)">Push Local to Cloud</button>
+        </div>
+        <div id="fb-feedback" style="font-size:11.5px; color:#34d399; margin-top:6px;"></div>
+      </div>
+
+      <div class="calc-card" style="margin-bottom:14px;">
+        <h4>2. Daily Morning Revision Notification & Digest</h4>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button class="btn btn-amber" onclick="enableBrowserNotifications()">🔔 Enable Browser / Phone Reminder</button>
+          <button class="btn" onclick="triggerTestNotification()">Test Due Queue Alert Now</button>
+        </div>
+        <div class="calc-row" style="margin-top:8px;">
+          <input type="text" id="tg-token-input" class="calc-input" placeholder="Optional Telegram Bot Token (123456:ABC...)" />
+          <input type="text" id="tg-chat-input" class="calc-input" style="max-width:170px;" placeholder="Telegram Chat ID" />
+          <button class="btn btn-cyan" onclick="sendTelegramDigest()">Send Digest</button>
+        </div>
+      </div>
+
+      <div class="calc-card">
+        <h4>3. Offline File Backup & One-Time Sync Code</h4>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <button class="btn" onclick="exportJsonBackup()">Download JSON Backup</button>
+          <label class="btn" style="cursor:pointer;">Import JSON Backup<input type="file" accept=".json" style="display:none;" onchange="importJsonBackup(event)" /></label>
+          <button class="btn" onclick="downloadStandaloneHtml()">Export Standalone index.html</button>
+        </div>
+        <textarea id="sync-code-box" class="calc-input" rows="3" style="font-family:monospace; font-size:11px;"></textarea>
+        <div style="display:flex; gap:8px; margin-top:6px;">
+          <button class="btn btn-emerald" onclick="generateSyncCode()">Generate Sync Code</button>
+          <button class="btn btn-amber" onclick="applySyncCode()">Apply Pasted Code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unified More Tools Modal -->
+  <div class="modal-backdrop" id="tools-modal" onclick="if(event.target===this) closeModal('tools-modal')">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:16px;">Study Utilities & Account</h3>
+        <button class="btn" onclick="closeModal('tools-modal')">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn" onclick="closeModal('tools-modal'); openAccountModal()">👤 Account & Profile</button>
+        <button class="btn btn-purple" onclick="closeModal('tools-modal'); openMcqDrawer('VISUAL')">📈 Visual & POCUS Quiz</button>
+        <button class="btn btn-emerald" onclick="closeModal('tools-modal'); openRapidFire()">⚡ Rapid-Fire Deck (R)</button>
+        <button class="btn" onclick="closeModal('tools-modal'); toggleCloze()">Toggle Cloze Mask (B)</button>
+        <button class="btn" onclick="closeModal('tools-modal'); openTrialsModal()">Landmark Trials</button>
+        <button class="btn" onclick="closeModal('tools-modal'); openCalcModal()">ICU Calculators</button>
+        <button class="btn" onclick="closeModal('tools-modal'); openDatesModal()">Set Exam Dates</button>
+        <button class="btn btn-cyan" style="grid-column:span 2;" onclick="closeModal('tools-modal'); openNotebookModal()">+ Import Topic from NotebookLM JSON</button>
+      </div>
+    </div>
+  </div>
+<script>
+    /* =========================================================================
+       INLINE CLINICAL VISUALS (VENTILATOR SCALARS, ECG & POCUS SVG DIAGRAMS)
+       ========================================================================= */
+    const VISUAL_ASSETS = {
+      auto_peep: `
+        <svg viewBox="0 0 420 140" width="100%" height="135" style="max-width:440px;">
+          <rect width="420" height="140" rx="8" fill="#060b19"/>
+          <line x1="35" y1="75" x2="400" y2="75" stroke="#475569" stroke-width="1.5"/>
+          <line x1="35" y1="15" x2="35" y2="130" stroke="#475569" stroke-width="1.5"/>
+          <text x="8" y="24" fill="#94a3b8" font-size="10">+Flow</text>
+          <text x="8" y="128" fill="#94a3b8" font-size="10">-Flow</text>
+          <text x="365" y="68" fill="#94a3b8" font-size="10">Time (s)</text>
+          <!-- Breath 1 -->
+          <path d="M 45 75 L 45 25 L 115 25 L 115 75 L 122 122 Q 155 92 205 90 L 205 25 L 275 25 L 275 75 L 282 122 Q 315 92 365 90" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+          <circle cx="205" cy="90" r="5" fill="#f43f5e"/>
+          <line x1="205" y1="75" x2="205" y2="90" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3,2"/>
+          <text x="152" y="112" fill="#fb7185" font-size="10.5" font-weight="bold">End-expiratory flow ≠ 0</text>
+        </svg>
+        <div class="visual-caption">Flow-Time Scalar on Volume-Controlled Ventilation (Square Wave)</div>`,
+      reverse_trigger: `
+        <svg viewBox="0 0 420 145" width="100%" height="140" style="max-width:440px;">
+          <rect width="420" height="145" rx="8" fill="#060b19"/>
+          <line x1="35" y1="75" x2="400" y2="75" stroke="#475569" stroke-width="1.5"/>
+          <text x="8" y="22" fill="#fbbf24" font-size="10">Paw</text>
+          <text x="8" y="125" fill="#34d399" font-size="10">Flow</text>
+          <!-- Stacked Pressure & Flow -->
+          <path d="M 45 65 L 55 32 L 105 24 L 112 52 L 122 14 L 175 10 L 180 65" fill="none" stroke="#fbbf24" stroke-width="2.3"/>
+          <path d="M 45 105 L 50 82 L 105 88 L 112 128 L 122 80 L 175 86 L 182 138 Q 220 108 265 105" fill="none" stroke="#34d399" stroke-width="2.3"/>
+          <text x="190" y="34" fill="#fda4af" font-size="10.5" font-weight="bold">Breath Stacking (2x Vt delivered)</text>
+          <text x="190" y="50" fill="#94a3b8" font-size="9.5">Mandatory breath entrains diaphragm</text>
+        </svg>
+        <div class
